@@ -1,0 +1,59 @@
+﻿@{
+    ViewBag.Title = "Verify Email";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Verify Your Email</h4>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["Error"]</div>
+                    }
+                    @if (TempData["Info"] != null)
+                    {
+                        <div class="alert alert-info">@TempData["Info"]</div>
+                    }
+                   
+
+                    <p class="text-muted">
+                        A 6-digit verification code was sent to your email.
+                        Please enter it below.
+                    </p>
+
+                    <form action="/User/VerifyEmail" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="email" value="@ViewBag.Email" />
+
+                        <div class="form-group mb-3">
+                            <label>Verification Code</label>
+                            <input type="text"
+                                   name="code"
+                                   class="form-control text-center"
+                                   maxlength="6"
+                                   placeholder="_ _ _ _ _ _"
+                                   style="font-size:24px; letter-spacing:8px" />
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">
+                            Verify
+                        </button>
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <form action="/User/ResendCode" method="post" style="display:inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="email" value="@ViewBag.Email" />
+                        <button type="submit" class="btn btn-link p-0">
+                            Resend code
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

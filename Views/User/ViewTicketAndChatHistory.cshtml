@@ -1,0 +1,156 @@
+﻿@model List<AIchat.Models.Ticket>
+
+@{
+    ViewBag.Title = "My Tickets";
+}
+
+<div class="container mt-4">
+    <h3>🎫 My Tickets</h3>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <!-- Status Summary -->
+    <div class="row mb-4">
+        <div class="col-4">
+            <div class="card text-white bg-warning text-center">
+                <div class="card-body py-2">
+                    <h6>Open</h6>
+                    <h3>@ViewBag.OpenCount</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card text-white bg-info text-center">
+                <div class="card-body py-2">
+                    <h6>Pending</h6>
+                    <h3>@ViewBag.PendingCount</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card text-white bg-success text-center">
+                <div class="card-body py-2">
+                    <h6>Closed</h6>
+                    <h3>@ViewBag.ClosedCount</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Ticket Button -->
+    <div class="mb-3">
+        <a href="/User/CreateTicket" class="btn btn-primary">
+            ➕ New Ticket
+        </a>
+    </div>
+
+    <!-- Tickets Table -->
+    <div class="card shadow">
+        <div class="card-body table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Title</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Rating</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var ticket in Model)
+                        {
+                            <tr>
+                                <td>@ticket.Id</td>
+                                <td>@ticket.Title</td>
+                                <td>
+                                    @if (ticket.Status == "Open")
+                                    {
+                                        <span class="badge bg-warning">Open</span>
+                                    }
+                                    else if (ticket.Status == "Pending")
+                                    {
+                                        <span class="badge bg-info">Pending</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Closed</span>
+                                    }
+                                </td>
+                                <td>@ticket.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    @if (ticket.Status == "Closed")
+                                    {
+                                        // Check if already rated
+                                        var analytics = ticket.Analytics;
+                                        if (analytics != null && analytics.CustomerSatisfaction > 0)
+                                        {
+                                            // Already rated — show stars
+                                            for (int s = 1; s <= 5; s++)
+                                            {
+                                                if (s <= analytics.CustomerSatisfaction)
+                                                {
+                                                    <span class="text-warning">★</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">★</span>
+                                                }
+                                            }
+                                        }
+                                        else
+                                        {
+                                            // Not rated yet — show form
+                                            <form action="/Ticket/RateTicket"
+                                                  method="post"
+                                                  class="d-flex align-items-center gap-1">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="ticketId" value="@ticket.Id" />
+                                                <select name="rating" class="form-select form-select-sm"
+                                                        style="width:80px">
+                                                    <option value="1">1 ★</option>
+                                                    <option value="2">2 ★</option>
+                                                    <option value="3">3 ★</option>
+                                                    <option value="4">4 ★</option>
+                                                    <option value="5">5 ★</option>
+                                                </select>
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-warning">
+                                                    Rate
+                                                </button>
+                                            </form>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a href="/Ticket/Details/@ticket.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">
+                                No tickets yet. Create your first ticket!
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

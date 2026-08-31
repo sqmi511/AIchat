@@ -1,0 +1,116 @@
+﻿@model List<AIchat.Models.Agent>
+@{
+    ViewBag.Title = "Manage Agents";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <h3>All Agents</h3>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="/Manager/AddAgent" class="btn btn-primary">
+                + Add New Agent
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success mt-3">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger mt-3">@TempData["Error"]</div>
+    }
+
+    <div class="card shadow mt-3">
+        <div class="card-body table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Specialty</th>
+                        <th>Gender</th>
+                        <th>Age</th>
+                        <th>Working Days</th>
+                        <th>Hours</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var agent in Model)
+                    {
+                        <tr>
+                            <td>@agent.Id</td>
+                            <td>@agent.Name</td>
+                            <td>@agent.Email</td>
+                            <td>@agent.Specialty</td>
+                            <td>@agent.Gender</td>
+                            <td>@agent.Age</td>
+                            <td>
+                                @if (agent.Schedule != null &&
+                                     !string.IsNullOrEmpty(agent.Schedule.WorkingDays))
+                                {
+                                    <span class="badge bg-info">
+                                        @agent.Schedule.WorkingDays
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Not set</span>
+                                }
+                            </td>
+                            <td>
+                                @if (agent.Schedule != null)
+                                {
+                                    <span>
+                                        @agent.Schedule.StartHour.ToString("00"):00
+                                        —
+                                        @agent.Schedule.EndHour.ToString("00"):00
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Not set</span>
+                                }
+                            </td>
+                            <td>
+                                @{
+                                    var agentUser = ViewBag.AgentUsers != null
+                                        ? ((List<AIchat.Models.User>)ViewBag.AgentUsers)
+                                          .FirstOrDefault(u => u.Email == agent.Email)
+                                        : null;
+                                }
+                                @if (agentUser != null)
+                                {
+                                    <form action="/Manager/DeleteAgent"
+                                          method="post"
+                                          style="display:inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden"
+                                               name="userId"
+                                               value="@agentUser.Id" />
+                                        <button type="submit"
+                                                class="btn btn-sm btn-danger"
+                                                onclick="return confirm('Are you sure?')">
+                                            Delete
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a href="/Analytics/Dashboard" class="btn btn-secondary">
+            ← Back to Dashboard
+        </a>
+    </div>
+</div>

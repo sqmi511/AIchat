@@ -1,0 +1,123 @@
+﻿@model AIchat.ViewModels.AddAgentViewModel
+@{
+    ViewBag.Title = "Add New Agent";
+    var days = new[] { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
+    var hours = Enumerable.Range(0, 24).Select(h =>
+        new SelectListItem
+        {
+            Value = h.ToString(),
+            Text = h.ToString("00") + ":00"
+        }).ToList();
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Add New Agent</h4>
+                </div>
+                <div class="card-body">
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+                    <form action="/Manager/AddAgent" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="form-group mb-3">
+                            @Html.LabelFor(m => m.Name)
+                            @Html.TextBoxFor(m => m.Name, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group mb-3">
+                            @Html.LabelFor(m => m.Email)
+                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group mb-3">
+                            @Html.LabelFor(m => m.Password)
+                            @Html.PasswordFor(m => m.Password, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group mb-3">
+                            @Html.LabelFor(m => m.ConfirmPassword)
+                            @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group mb-3">
+                            @Html.LabelFor(m => m.Specialty)
+                            @Html.DropDownListFor(m => m.Specialty,
+                                new SelectList(new[] { "Network", "Hardware", "Software", "Billing", "Security", "Other" }),
+                                "-- Select Specialty --",
+                                new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Specialty, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group mb-3">
+                            @Html.LabelFor(m => m.Gender)
+                            @Html.DropDownListFor(m => m.Gender,
+                                new SelectList(new[] { "Male", "Female" }),
+                                "-- Select Gender --",
+                                new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Gender, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group mb-3">
+                            @Html.LabelFor(m => m.Age)
+                            @Html.TextBoxFor(m => m.Age, new { @class = "form-control", type = "number" })
+                            @Html.ValidationMessageFor(m => m.Age, "", new { @class = "text-danger" })
+                        </div>
+
+                        <!-- Schedule Section -->
+                        <hr />
+                        <h6 class="text-primary">Working Schedule</h6>
+
+                        <div class="form-group mb-3">
+                            <label>Working Days</label>
+                            <div class="d-flex flex-wrap gap-2 mt-1">
+                                @foreach (var day in days)
+                                {
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               name="SelectedDays"
+                                               value="@day"
+                                               id="day_@day" />
+                                        <label class="form-check-label" for="day_@day">
+                                            @day
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label>Start Hour</label>
+                            @Html.DropDownListFor(m => m.StartHour,
+                                hours,
+                                new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.StartHour, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label>End Hour</label>
+                            @Html.DropDownListFor(m => m.EndHour,
+                                hours,
+                                new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.EndHour, "", new { @class = "text-danger" })
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            Create Agent
+                        </button>
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="/Manager/Agents">← Back to Agents List</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

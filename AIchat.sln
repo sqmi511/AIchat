@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36915.13 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AIchat", "AIchat.csproj", "{FBC74CF6-5FBB-4A05-B0FD-B4E01D7E5291}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{FBC74CF6-5FBB-4A05-B0FD-B4E01D7E5291}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FBC74CF6-5FBB-4A05-B0FD-B4E01D7E5291}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FBC74CF6-5FBB-4A05-B0FD-B4E01D7E5291}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FBC74CF6-5FBB-4A05-B0FD-B4E01D7E5291}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {46DA2433-6E2C-4173-9C13-3799A74A3547}
+	EndGlobalSection
+EndGlobal

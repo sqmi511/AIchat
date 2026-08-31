@@ -1,0 +1,67 @@
+﻿@model AIchat.ViewModels.CreateTicketViewModel
+@{
+    ViewBag.Title = "Create Ticket";
+    var categories = new List<string>
+{
+        "Network",
+        "Hardware",
+        "Software",
+        "Billing",
+        "Security",
+        "Other"
+    };
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Submit New Ticket</h4>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["Success"]</div>
+                    }
+                    @using (Html.BeginForm("CreateTicket", "User",
+                            FormMethod.Post, new { enctype = "multipart/form-data" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                        <div class="form-group mb-3">
+                            @Html.LabelFor(m => m.Title)
+                            @Html.TextBoxFor(m => m.Title, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group mb-3">
+                            @Html.LabelFor(m => m.Category)
+                            @Html.DropDownListFor(m => m.Category,
+                                new SelectList(categories),
+                                "-- Select Category --",
+                                new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Category, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group mb-3">
+                            @Html.LabelFor(m => m.Description)
+                            @Html.TextAreaFor(m => m.Description, 5, 0, new { @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.Description, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label>Attach File (Optional)</label>
+                            <input type="file" name="AttachedFile" class="form-control" />
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            Submit Ticket
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

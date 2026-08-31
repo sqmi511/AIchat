@@ -1,0 +1,208 @@
+﻿@model AIchat.ViewModels.AnalyticsDashboardViewModel
+
+@{
+    ViewBag.Title = "Analytics Dashboard";
+}
+
+<div class="container mt-4">
+    <h3>Analytics Dashboard</h3>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <a href="/Ticket/Index" style="text-decoration:none">
+                <div class="card text-white bg-primary text-center" style="cursor:pointer">
+                    <div class="card-body">
+                        <h5>Total Tickets</h5>
+                        <h2>@Model.TotalTickets</h2>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="/Ticket/Index?status=Open" style="text-decoration:none">
+                <div class="card text-white bg-warning text-center" style="cursor:pointer">
+                    <div class="card-body">
+                        <h5>Open</h5>
+                        <h2>@Model.OpenTickets</h2>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="/Ticket/Index?status=Pending" style="text-decoration:none">
+                <div class="card text-white bg-info text-center" style="cursor:pointer">
+                    <div class="card-body">
+                        <h5>Pending</h5>
+                        <h2>@Model.PendingTickets</h2>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a href="/Ticket/Index?status=Closed" style="text-decoration:none">
+                <div class="card text-white bg-success text-center" style="cursor:pointer">
+                    <div class="card-body">
+                        <h5>Closed</h5>
+                        <h2>@Model.ClosedTickets</h2>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Average Stats -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow text-center">
+                <div class="card-body">
+                    <h5>Average Resolution Time</h5>
+                    <h2>
+                        @Model.AverageResolutionTime.ToString("F1") hrs
+                    </h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow text-center">
+                <div class="card-body">
+                    <h5>Average Customer Satisfaction</h5>
+                    <h2>
+                        @Model.AverageCustomerSatisfaction.ToString("F1") / 5
+                    </h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    Tickets Per Day (Last 7 Days)
+                </div>
+                <div class="card-body">
+                    <canvas id="ticketsChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-dark text-white">
+                    Ticket Status Distribution
+                </div>
+                <div class="card-body">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Agent Performance Table -->
+    <div class="card shadow">
+        <div class="card-header bg-dark text-white">
+            <h5>Agent Performance</h5>
+        </div>
+        <div class="card-body">
+            @if (Model.AgentPerformance != null &&
+                 Model.AgentPerformance.Any())
+            {
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Agent</th>
+                            <th>Tickets Resolved</th>
+                            <th>Avg Resolution (hrs)</th>
+                            <th>Avg Satisfaction</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var agent in Model.AgentPerformance)
+                        {
+                            <tr>
+                                <td>@agent.AgentName</td>
+                                <td>@agent.TicketsResolved</td>
+                                <td>
+                                    @agent.AverageResolutionTime.ToString("F1")
+                                </td>
+                                <td>
+                                    @agent.AverageSatisfaction.ToString("F1") / 5
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted">No agent data available yet.</p>
+            }
+        </div>
+    </div>
+
+    <!-- All Tickets Link -->
+    <div class="mt-3">
+        <a href="/Ticket/Index" class="btn btn-secondary">
+            View All Tickets
+        </a>
+        <a href="/Manager/Agents" class="btn btn-primary ms-2">
+            Manage Agents
+        </a>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Tickets Per Day Chart
+    var ctx1 = document.getElementById("ticketsChart").getContext("2d");
+    new Chart(ctx1, {
+        type: "bar",
+        data: {
+            labels: @Html.Raw(Json.Encode(Model.TicketsPerDay.Keys.ToArray())),
+            datasets: [{
+                label: "Tickets",
+                data: @Html.Raw(Json.Encode(Model.TicketsPerDay.Values.ToArray())),
+                backgroundColor: "rgba(54, 162, 235, 0.6)",
+                borderColor: "rgba(54, 162, 235, 1)",
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // Status Pie Chart
+    var ctx2 = document.getElementById("statusChart").getContext("2d");
+    new Chart(ctx2, {
+        type: "pie",
+        data: {
+            labels: ["Open", "Pending", "Closed"],
+            datasets: [{
+                data: [
+                    @Model.OpenTickets,
+                    @Model.PendingTickets,
+                    @Model.ClosedTickets
+                ],
+                backgroundColor: [
+                    "#ffc107",
+                    "#17a2b8",
+                    "#28a745"
+                ]
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+</script>

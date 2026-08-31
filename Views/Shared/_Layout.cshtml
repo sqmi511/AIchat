@@ -1,0 +1,214 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0,
+                   maximum-scale=1.0, user-scalable=no">
+    <title>@ViewBag.Title — Support Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+    <style>
+        body {
+            font-size: 14px;
+            background-color: #f8f9fa;
+        }
+
+        .navbar-nav {
+            padding: 10px 0;
+        }
+
+        .nav-link {
+            padding: 8px 15px !important;
+        }
+
+        .card {
+            margin-bottom: 15px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        #chatBox {
+            height: 200px !important;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+
+        .form-control {
+            font-size: 14px;
+        }
+
+        .container {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: #1F4E79;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            margin-top: 30px;
+        }
+
+        @@media (max-width: 768px) {
+            .row {
+                margin: 0;
+            }
+
+            .col-md-4,
+            .col-md-6,
+            .col-md-8 {
+                padding: 0 5px;
+            }
+
+            .btn {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+
+            h3 {
+                font-size: 18px;
+            }
+
+            h5 {
+                font-size: 16px;
+            }
+
+            .navbar-brand {
+                font-size: 16px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            td, th {
+                padding: 5px !important;
+            }
+
+            .card-header h5 {
+                font-size: 14px;
+            }
+
+            .badge {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                🎧 Support Platform
+            </a>
+
+            <!-- Mobile Toggle Button -->
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navbar Links -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav ms-auto">
+                    @{
+                        if (Session["UserId"] != null)
+                        {
+                            <span class="navbar-text text-white me-3">
+                                👤 @Session["UserName"]
+                                <small class="ms-1 opacity-75">
+                                    (@Session["UserRole"])
+                                </small>
+                            </span>
+
+                            if (Session["UserRole"].ToString() == "Customer")
+                            {
+                                <a href="/User/ViewTicketAndChatHistory"
+                                   class="nav-link text-white">
+                                    🎫 My Tickets
+                                </a>
+                                <a href="/User/CreateTicket"
+                                   class="nav-link text-white">
+                                    ➕ New Ticket
+                                </a>
+                            }
+
+                            if (Session["UserRole"].ToString() == "Agent")
+                            {
+                                <a href="/Ticket/Index"
+                                   class="nav-link text-white">
+                                    🎫 My Tickets
+                                </a>
+                            }
+
+                            if (Session["UserRole"].ToString() == "Manager")
+                            {
+                                <a href="/Ticket/Index"
+                                   class="nav-link text-white">
+                                    🎫 All Tickets
+                                </a>
+                                <a href="/Analytics/Dashboard"
+                                   class="nav-link text-white">
+                                    📊 Dashboard
+                                </a>
+                                <a href="/Manager/Agents"
+                                   class="nav-link text-white">
+                                    👥 Manage Agents
+                                </a>
+                            }
+
+                            <a href="/User/Logout"
+                               class="nav-link text-white">
+                                🚪 Logout
+                            </a>
+                        }
+                        else
+                        {
+                            <a href="/User/Login"
+                               class="nav-link text-white">
+                                🔑 Login
+                            </a>
+                            <a href="/User/Register"
+                               class="nav-link text-white">
+                                📝 Register
+                            </a>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pb-5">
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p class="mb-0">
+            © 2026 Support Platform — Powered by AI 🤖
+        </p>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @RenderSection("scripts", required: false)
+
+</body>
+</html>

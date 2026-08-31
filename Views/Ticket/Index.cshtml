@@ -1,0 +1,122 @@
+﻿@model List<AIchat.Models.Ticket>
+
+@{
+    ViewBag.Title = "All Tickets";
+
+    var statusOrder = new Dictionary<string, int>
+{
+        { "Open", 1 },
+        { "Pending", 2 },
+        { "Closed", 3 }
+    };
+
+    var sortedModel = Model != null
+        ? Model.OrderBy(t => statusOrder.ContainsKey(t.Status)
+            ? statusOrder[t.Status] : 99).ToList()
+        : new List<AIchat.Models.Ticket>();
+}
+
+<div class="container mt-4">
+    <h3>🎫 Tickets Management</h3>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <!-- Filter Buttons -->
+    <div class="mb-3 d-flex flex-wrap gap-2">
+        <a href="/Ticket/Index"
+           class="btn @(ViewBag.CurrentStatus == null ? "btn-dark" : "btn-secondary")">
+            All
+        </a>
+        <a href="/Ticket/Index?status=Open"
+           class="btn @(ViewBag.CurrentStatus == "Open" ? "btn-dark" : "btn-warning")">
+            Open
+        </a>
+        <a href="/Ticket/Index?status=Pending"
+           class="btn @(ViewBag.CurrentStatus == "Pending" ? "btn-dark" : "btn-info")">
+            Pending
+        </a>
+        <a href="/Ticket/Index?status=Closed"
+           class="btn @(ViewBag.CurrentStatus == "Closed" ? "btn-dark" : "btn-success")">
+            Closed
+        </a>
+    </div>
+
+    <!-- Tickets Table -->
+    <div class="card shadow">
+        <div class="card-body table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Title</th>
+                        <th>Customer</th>
+                        <th>Agent</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (sortedModel.Any())
+                    {
+                        foreach (var ticket in sortedModel)
+                        {
+                            <tr>
+                                <td>@ticket.Id</td>
+                                <td>@ticket.Title</td>
+                                <td>
+                                    @(ticket.Customer != null
+                                        ? ticket.Customer.Name
+                                        : "Unknown")
+                                </td>
+                                <td>
+                                    @(ticket.AssignedAgent != null
+                                        ? ticket.AssignedAgent.Name
+                                        : "Not Assigned")
+                                </td>
+                                <td>
+                                    @if (ticket.Status == "Open")
+                                    {
+                                        <span class="badge bg-warning">Open</span>
+                                    }
+                                    else if (ticket.Status == "Pending")
+                                    {
+                                        <span class="badge bg-info">Pending</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Closed</span>
+                                    }
+                                </td>
+                                <td>
+                                    @ticket.CreatedAt.ToString("dd/MM/yyyy")
+                                </td>
+                                <td>
+                                    <a href="/Ticket/Details/@ticket.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">
+                                No tickets found.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
